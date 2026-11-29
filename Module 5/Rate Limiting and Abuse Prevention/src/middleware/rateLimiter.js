@@ -23,4 +23,19 @@
 //   const rateLimit = require('express-rate-limit');
 //   module.exports = rateLimit({ ...options });
 
-module.exports = (req, res, next) => next(); // TODO: replace this stub
+const rateLimit = require('express-rate-limit');
+
+module.exports = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 5,                   // Maximum 5 attempts per IP per window
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+
+    // Redis-backed store:
+    // In a multi-instance deployment, rate-limit-redis can be configured as the
+    // store option using a shared Redis connection. All application instances
+    // then use the same centralized rate-limit counters. The default in-memory
+    // store keeps counters separately in each instance, so requests routed by a
+    // load balancer could bypass the intended limit by reaching different instances.
+});
