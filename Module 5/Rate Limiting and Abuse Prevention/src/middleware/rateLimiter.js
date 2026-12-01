@@ -23,4 +23,32 @@
 //   const rateLimit = require('express-rate-limit');
 //   module.exports = rateLimit({ ...options });
 
-module.exports = (req, res, next) => next(); // TODO: replace this stub
+const rateLimit = require('express-rate-limit');
+
+module.exports = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  handler: (req, res) => {
+    const resetTime = req.rateLimit && req.rateLimit.resetTime;
+    const retryAfterSeconds = resetTime
+      ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000))
+      : 15 * 60;
+
+    res.setHeader('Retry-After', String(retryAfterSeconds));
+    res.status(429).json({
+      error: {
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many attempts. Please try again later.',
+      },
+    });
+  },
+});
+
+// In a multi-instance deployment, replace this default in-memory store with
+// rate-limit-redis so every app instance shares the same counters. The memory
+// store is local to each process, so requests behind a load balancer can reach
+// different instances and a client could receive roughly N times the limit.
+
