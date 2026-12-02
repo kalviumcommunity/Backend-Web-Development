@@ -24,21 +24,56 @@
 
 const Redis = require('ioredis');
 
-// TODO: create Redis instance
+// Create Redis instance
+const redis = new Redis({
+  host: process.env.REDIS_HOST || 'localhost',
+  port: parseInt(process.env.REDIS_PORT || '6379', 10),
+  lazyConnect: true
+});
 
-// TODO: implement cacheGet
+// Implement cacheGet
 async function cacheGet(key) {
-  throw new Error('not implemented');
+  try {
+    // Get the value from Redis
+    const val = await redis.get(key);
+
+    // If cache miss, return null
+    if (val === null) {
+      return null;
+    }
+
+    // Parse JSON string and return the object
+    return JSON.parse(val);
+
+  } catch (error) {
+    // Log error and gracefully return null
+    console.error('[cache] GET error:', error.message);
+    return null;
+  }
 }
 
-// TODO: implement cacheSet
+// Implement cacheSet
 async function cacheSet(key, data, ttlSeconds) {
-  throw new Error('not implemented');
+  try {
+    // Convert data to JSON and store with expiration time
+    await redis.set(key, JSON.stringify(data), 'EX', ttlSeconds);
+
+  } catch (error) {
+    // Log error without failing the request
+    console.error('[cache] SET error:', error.message);
+  }
 }
 
-// TODO: implement cacheDel
+// Implement cacheDel
 async function cacheDel(key) {
-  throw new Error('not implemented');
+  try {
+    // Delete the cache key from Redis
+    await redis.del(key);
+
+  } catch (error) {
+    // Log error without failing the request
+    console.error('[cache] DEL error:', error.message);
+  }
 }
 
 module.exports = { cacheGet, cacheSet, cacheDel };
