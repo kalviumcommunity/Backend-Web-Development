@@ -1,15 +1,16 @@
-/**
- * requestId middleware  [mount GLOBALLY in app.js]
- *
- * TODO: export a middleware function (req, res, next) that:
- *   - generates a UUID with crypto.randomUUID()
- *   - attaches it to req.id            (so later middleware/handlers can read it)
- *   - sets it as the "X-Request-Id" response header
- *   - calls next() so the request continues down the pipeline
- */
 
-const { randomUUID } = require('crypto');
+const crypto = require('crypto');
 
-module.exports = function requestId(req, res, next) {
-  // TODO: implement the four steps described above.
-};
+function requestId(req, res, next) {
+  const id = crypto.randomUUID();
+
+  // Attach UUID to request
+  req.id = id;
+
+  // Send UUID in response header
+  res.setHeader('X-Request-Id', id);
+
+  next();
+}
+
+module.exports = requestId;
